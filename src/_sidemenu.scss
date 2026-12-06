@@ -13,8 +13,8 @@
   width: 0;
   overflow: hidden;
   position: fixed;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   top: 0;
   bottom: 0;
   z-index: 999999;
@@ -102,7 +102,7 @@
 
     .x-close {
       float: right;
-      padding: 5px .46em;
+      padding: 6px .59em;
       font-size: 30px;
       cursor: pointer;
       @if $is-dark == 'true' {
@@ -119,7 +119,7 @@
       border-bottom: 0;
       border-top: 0;
       transition: 300ms;
-      right: 0;
+      inset-block-end: 0;
       top: 0;
       bottom: 0;
       position: absolute;
@@ -160,8 +160,7 @@
 
     &.x-right {
       .x-next {
-        right: auto;
-        left: 0;
+        inset-inline-end: 0;
       }
     }
   }
@@ -266,7 +265,7 @@
       font-size: 20px;
       cursor: pointer;
       margin: -.75em;
-      text-align: left;
+      text-align: start;
       width: 15px;
       //background: color.adjust($main-color, $lightness: -4%);
     }

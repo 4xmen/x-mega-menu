@@ -27,7 +27,8 @@
 .x-mega-menu > li.x-has-sub-menu a:after, .x-mega-menu > li.x-has-sub-menu span:after {
   content: "⌄";
   position: relative;
-  top: -3px;
+  top: -7px;
+  inset-inline-start: 1rem;
 }
 .x-mega-menu > li.x-has-image span, .x-mega-menu > li.x-has-image a {
   padding: 1px;
@@ -189,8 +190,8 @@
   width: 0;
   overflow: hidden;
   position: fixed;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   top: 0;
   bottom: 0;
   z-index: 999999;
@@ -242,7 +243,7 @@
 }
 #x-side-menu .x-side-menu .x-close {
   float: right;
-  padding: 5px 0.46em;
+  padding: 6px 0.59em;
   font-size: 30px;
   cursor: pointer;
   background: rgb(9.4674922601%, 10.6150670795%, 12.3364293086%);
@@ -251,7 +252,7 @@
   border-bottom: 0;
   border-top: 0;
   transition: 300ms;
-  right: 0;
+  inset-block-end: 0;
   top: 0;
   bottom: 0;
   position: absolute;
@@ -274,8 +275,7 @@
   padding-top: 15px;
 }
 #x-side-menu .x-has-sub-menu.x-right .x-next {
-  right: auto;
-  left: 0;
+  inset-inline-end: 0;
 }
 .x-responsive #x-toggle {
   display: block;
@@ -337,7 +337,7 @@
   font-size: 20px;
   cursor: pointer;
   margin: -0.75em;
-  text-align: left;
+  text-align: start;
   width: 15px;
 }
 

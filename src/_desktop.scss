@@ -34,7 +34,8 @@
       a:after, span:after {
         content: '⌄';
         position: relative;
-        top: -3px;
+        top: -7px;
+        inset-inline-start: 1rem;
       }
     }
 
