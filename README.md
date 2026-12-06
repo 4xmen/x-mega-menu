@@ -256,15 +256,15 @@ xMegaMenu('#mega-menu', {
 ## 🔗 Links
 https://www.npmjs.com/package/x-tree-select
 <br>
-http://4xmen.ir/
+http://4xmen.com/
 <br>
 https://xstack.ir
 
 ## DEMO (example)
 
 - You can watch /example of project.
-- [online demo](https://demos.4xmen.ir/x-mega-menu/example/)
-- [online rtl demo](https://demos.4xmen.ir/x-mega-menu/example/index-rtl.html)
+- [online demo](https://4xmen.github.io/x-mega-menu/example/)
+- [online rtl demo](https://4xmen.github.io/x-mega-menu/example/index-rtl.html)
 
 ## option and events
 
