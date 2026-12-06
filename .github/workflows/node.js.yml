@@ -5,28 +5,34 @@ name: Node.js CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
 
     strategy:
       matrix:
-        node-version: [ 26.14.0 ]
+        node-version: [26.x]
 
     steps:
       - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+          run_install: false
+
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: npm
+          cache: pnpm
 
       - run: node -v
-      - run: npm -v
-      - run: npm ci
-      - run: npm run build --if-present
+      - run: pnpm -v
 
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm run build --if-present
