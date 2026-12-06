@@ -1,5 +1,4 @@
-const fs = require('fs');
-var exec = require('child_process').exec;
+
 const copyright = `/**
  * x mega menu - repsonsive mega menu
  *
@@ -22,65 +21,89 @@ const copyright = `/**
  */
 `;
 
-function execPromise(command) {
-    return new Promise(function (resolve, reject) {
-        exec(command, (error, stdout, stderr) => {
-            if (error) {
-                reject(error);
-                return;
-            }
+const fs = require('node:fs/promises');
+const sass = require('sass');
+const { exec } = require('node:child_process');
+const { promisify } = require('node:util');
 
-            resolve(stdout.trim());
-        });
-    });
-}
+const execPromise = promisify(exec);
 
-function commenting(lines, frm, end) {
-    for (let i = frm; i < end; i++) {
+function commenting(lines, from, to) {
+    for (let i = from; i < to; i++) {
         lines[i] = '//' + lines[i];
     }
     return lines;
 }
 
-function uncommenting(lines, frm, end) {
-    for (let i = frm; i < end; i++) {
-        lines[i] = lines[i].substr(2);
+function uncommenting(lines, from, to) {
+    for (let i = from; i < to; i++) {
+        if (lines[i].startsWith('//')) {
+            lines[i] = lines[i].slice(2);
+        }
     }
     return lines;
 }
 
-async function theme(lines, frm1, end1, frm2, end2, name) {
-    lines = commenting(lines, frm1, end1);
-    lines = uncommenting(lines, frm2 , end2);
-    await fs.writeFileSync('src/_variables.scss', lines.join('\n'));
-    await execPromise('node-sass src/x-mega-menu.scss -o dist');
-    await fs.copyFileSync('dist/x-mega-menu.css', 'dist/theme/x-mega-menu-'+name+'.css');
-    await execPromise('minify dist/theme/x-mega-menu-'+name+'.css > dist/theme/x-mega-menu-'+name+'.min.css');
+async function compileScss() {
+    const result = await sass.compileAsync('src/x-mega-menu.scss');
+    await fs.writeFile('dist/x-mega-menu.css', result.css);
 }
 
+async function theme(originalLines, frm1, end1, frm2, end2, name) {
+    // Start each theme from the original variables to avoid carrying over changes.
+    const lines = [...originalLines];
+
+    commenting(lines, frm1, end1);
+    uncommenting(lines, frm2, end2);
+
+    await fs.writeFile('src/_variables.scss', lines.join('\n'));
+    await compileScss();
+
+    await fs.copyFile(
+        'dist/x-mega-menu.css',
+        `dist/theme/x-mega-menu-${name}.css`
+    );
+
+    await execPromise(
+        `minify dist/theme/x-mega-menu-${name}.css > dist/theme/x-mega-menu-${name}.min.css`
+    );
+}
 
 async function Compress() {
-    // build js
-    let src = await fs.readFileSync('src/x-mega-menu.js', 'utf8');
-    await fs.writeFileSync('dist/x-mega-menu.js', src);
-    await execPromise('minify dist/x-mega-menu.js > dist/x-mega-menu.min.js');
-    // build css
-    let vars = await fs.readFileSync('src/_variables.scss', 'utf8');
-    let lines = vars.split('\n');
+    await fs.mkdir('dist/theme', { recursive: true });
+    const variablesPath = 'src/_variables.scss';
+    const originalVariables = await fs.readFile(variablesPath, 'utf8');
 
-    await theme(lines,0,10,10,20,'blue');
-    await theme(lines,10,20,20,30,'gray');
-    await theme(lines,20,30,30,40,'dark');
+    try {
+        // Build JavaScript.
+        let src = await fs.readFile('src/x-mega-menu.js', 'utf8');
+        await fs.writeFile('dist/x-mega-menu.js', src);
+        await execPromise('minify dist/x-mega-menu.js > dist/x-mega-menu.min.js');
 
-    await fs.writeFileSync('src/_variables.scss', vars);
-    await execPromise('node-sass src/x-mega-menu.scss -o dist');
-    await execPromise('minify dist/x-mega-menu.css > dist/x-mega-menu.min.css');
+        // Build themed CSS files.
+        const originalLines = originalVariables.split('\n');
 
-    src = fs.readFileSync('dist/x-mega-menu.min.js', 'utf8');
-    fs.writeFileSync('dist/x-mega-menu.min.js', copyright + src);
+        await theme(originalLines, 0, 10, 10, 20, 'blue');
+        await theme(originalLines, 10, 20, 20, 30, 'gray');
+        await theme(originalLines, 20, 30, 30, 40, 'dark');
 
-    console.log('- build successfully...');
+        // Restore the original variables before building the main CSS file.
+        await fs.writeFile(variablesPath, originalVariables);
+        await compileScss();
+        await execPromise('minify dist/x-mega-menu.css > dist/x-mega-menu.min.css');
 
+        src = await fs.readFile('dist/x-mega-menu.min.js', 'utf8');
+        await fs.writeFile('dist/x-mega-menu.min.js', copyright + src);
+
+        console.log('- build successfully...');
+    } finally {
+        // Restore the original file even if any build step fails.
+        await fs.writeFile(variablesPath, originalVariables);
+    }
 }
 
-Compress();
+Compress().catch((error) => {
+    console.error('Build failed:', error);
+    process.exitCode = 1;
+});
+

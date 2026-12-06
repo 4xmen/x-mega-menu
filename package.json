@@ -1,6 +1,6 @@
 {
   "name": "x-mega-menu",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "vanilla javascript mega menu easy use",
   "main": "index.js",
   "scripts": {
@@ -25,6 +25,7 @@
   },
   "homepage": "https://github.com/4xmen/x-mega-menu#readme",
   "devDependencies": {
-    "minify": "^9.2.0"
+    "minify": "^15",
+    "sass": "^1"
   }
 }

@@ -1,3 +1,5 @@
+@use "variables" as *;
+@use "sass:color";
 
 .x-mega-menu {
   background: $main-menu-bg;
@@ -92,7 +94,7 @@
         transition: 400ms;
         transition-delay: 100ms;
         opacity: .5;
-        background: linear-gradient(90deg, $main-color 0%, lighten($main-color, 20) 100%);
+        background: linear-gradient(90deg, $main-color 0%, color.adjust($main-color, $lightness: 20%) 100%);
       }
     }
   }
@@ -117,7 +119,7 @@
     transition: 333ms;
 
     &:hover {
-      color: darken($sub-menu-color, 5);
+      color: color.adjust($sub-menu-color, $lightness: -5%);
     }
   }
 
@@ -126,7 +128,7 @@
     position: relative;
 
     li {
-      border-bottom: transparentize($sub-menu-color, .85) 1px solid;
+      border-bottom: color.adjust($sub-menu-color, $alpha: -.85) 1px solid;
 
       a, span {
         padding: 8.5px 5.5px;
@@ -169,7 +171,7 @@
 
     &:hover {
       a {
-        color: lighten($sub-menu-color, 5);
+        color: color.adjust($sub-menu-color, $lightness: 5%);
       }
     }
   }
